@@ -41,6 +41,7 @@ const now = () => Date.now();
 const online = id => now() - (seen.get(id) || 0) < ONLINE;
 const num = (v, a, b, d = a) => Number.isFinite(+v) ? Math.min(b, Math.max(a, Math.floor(+v))) : d;
 const word = (s, n) => String(s || '').replace(/[<>&"'`\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, '').trim().slice(0, n);
+const LANDS = ['north', 'steppe', 'desert', 'mount', 'forest', 'lagoon'];
 const RES = ['wood', 'stone', 'food', 'iron', 'silver'];
 const hmac = (k, d) => crypto.createHmac('sha256', k).update(d);
 const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
@@ -126,7 +127,7 @@ const A = {
   pub(id, b) {
     if (!P(id).nm || !P(id).nm.free) return { why: 'Сначала назови деревню' };
     const v = b.v || {}, p = P(id), L = v.loot || {}, po = v.posts || {};
-    p.v = { n: p.nm.free, seed: num(v.seed, 1, 99999), hall: num(v.hall, 1, 4), p: Array.from({ length: 12 }, (_, i) => { const x = Array.isArray(v.p) ? v.p[i] : null; return x && /^[a-z]{3,10}$/.test(x.k) ? { k: x.k, l: num(x.l, 1, 3) } : null; }), wall: num(v.wall, 0, 4), tw: [0, 1, 2, 3].map(i => v.tw && v.tw[i] ? 1 : 0),
+    p.v = { n: p.nm.free, seed: num(v.seed, 1, 99999), hall: num(v.hall, 1, 4), p: Array.from({ length: 12 }, (_, i) => { const x = Array.isArray(v.p) ? v.p[i] : null; return x && /^[a-z]{3,10}$/.test(x.k) ? { k: x.k, l: num(x.l, 1, 3) } : null; }), wall: num(v.wall, 0, 4), bio: LANDS.includes(v.bio) ? v.bio : '', tw: [0, 1, 2, 3].map(i => v.tw && v.tw[i] ? 1 : 0),
       posts: Object.fromEntries(['gate', 'yard', 'hall', 'west', 'east', 'back'].map(k => [k, num(po[k], 0, 3)])), lv: num(v.lv, 1, 5), fame: Math.min(num(v.fame, 0, 1e6), p.g && p.g.fame ? p.g.fame.v : 200), don: p.clan ? Math.min(num(v.don, 0, 1e6), p.g && p.g.don ? p.g.don.v : 200) : 0, msg: v.msg ? { k: num(v.msg.k, 0, 9), t: num(v.msg.t, 0, 9e15) } : null, loot: Object.fromEntries(RES.map(k => [k, num(L[k], 0, 600)])), t: now() };
     touched(id); return { ok: 1 };
   },
