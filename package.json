@@ -1,0 +1,8 @@
+{
+  "name": "proryv",
+  "version": "3.1.0",
+  "private": true,
+  "description": "Игра «Прорыв» для Telegram: сервер, бот и сама игра",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
